@@ -1,11 +1,21 @@
 
+import "dotenv/config";
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import dotenv from "dotenv";
+import mongoose from "mongoose";
 
-dotenv.config();
+import connectDB from "./config/db.js";
+
+import {
+    User,
+    Document,
+    Chunk,
+    Conversation,
+    Message,
+} from "./models/index.js";
 
 const app = express();
 
@@ -14,33 +24,37 @@ const PORT = process.env.PORT || 5000;
 // Security middleware
 app.use(helmet());
 
-// Cross-origin requests
+// CORS configuration
 app.use(
     cors({
         origin: process.env.CLIENT_URL || "http://localhost:5173",
     })
 );
 
-// Request logging
+// Logging
 app.use(morgan("dev"));
 
-// JSON request handling
+// Parse JSON requests
 app.use(express.json({ limit: "1mb" }));
 
-// Health check API
+// Health check
 app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "DocuMind API is running successfully!",
-        timestamp: new Date().toISOString(),
+    const databaseConnected = mongoose.connection.readyState === 1;
+
+    res.status(databaseConnected ? 200 : 503).json({
+        success: databaseConnected,
+        message: "DocuMind API status",
+        server: "running",
+        database: databaseConnected ? "connected" : "disconnected",
+        databaseName: mongoose.connection.name || null,
     });
 });
 
-// Invalid routes
+// 404 handler
 app.use((req, res) => {
     res.status(404).json({
         success: false,
-        message: `Route not found: ${req.method} ${req.originalUrl}`,
+        message: `Route not found: ${req.originalUrl}`,
     });
 });
 
@@ -57,7 +71,29 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`DocuMind server running on port ${PORT}`);
-});
+// Start the application
+const startServer = async () => {
+    try {
+        // Connect to MongoDB
+        await connectDB();
+
+        // Initialize model collections and regular indexes
+        await Promise.all([
+            User.init(),
+            Document.init(),
+            Chunk.init(),
+            Conversation.init(),
+            Message.init(),
+        ]);
+
+        // Start Express
+        app.listen(PORT, () => {
+            console.log(`DocuMind API running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Application startup failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
