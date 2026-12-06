@@ -39,6 +39,11 @@ const sourceSchema = new mongoose.Schema(
             type: Number,
             default: null,
         },
+
+        sectionIndex: {
+            type: Number,
+            default: null,
+        },
     },
     {
         _id: false,

@@ -35,6 +35,12 @@ const chunkSchema = new mongoose.Schema(
             min: 1,
         },
 
+        sectionIndex: {
+            type: Number,
+            default: null,
+            min: 1,
+        },
+
         // Original character positions.
         charStart: {
             type: Number,

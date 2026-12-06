@@ -72,6 +72,41 @@ const documentSchema = new mongoose.Schema(
             default: null,
         },
 
+
+        // Private extracted-text sidecar filename.
+        extractedStorageKey: {
+            type: String,
+            default: null,
+            select: false,
+        },
+
+        // Total extracted text characters.
+        extractedCharCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        // Number of extracted content sections.
+        sectionCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+
+        // Actual processing completion date.
+        processedAt: {
+            type: Date,
+            default: null,
+        },
+
+        // Extraction pipeline version.
+        processingVersion: {
+            type: Number,
+            default: null,
+        },
+
+
         checksum: {
             type: String,
             default: null,

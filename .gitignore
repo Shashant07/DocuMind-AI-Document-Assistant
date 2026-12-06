@@ -18,6 +18,7 @@ node_modules/
 dist/
 uploads/
 coverage/
+/server/storage/
 
 
 # Editor directories and files

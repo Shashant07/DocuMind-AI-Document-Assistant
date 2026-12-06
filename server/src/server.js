@@ -11,6 +11,8 @@ import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 
+import documentRoutes from "./routes/document.routes.js";
+
 import {
     User,
     Document,
@@ -97,6 +99,8 @@ app.get("/api/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+app.use("/api/documents", documentRoutes);
 
 // Invalid routes
 app.use((req, res) => {
